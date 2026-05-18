@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>청렴 샘물 지키기</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);
+  min-height: 100vh;
+  color: #1f2937;
+  padding: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.app { max-width: 500px; margin: 0 auto; }
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin-bottom: 14px;
+}
+h1 { font-size: 24px; margin-bottom: 8px; color: #92400e; }
+h2 { font-size: 19px; margin-bottom: 12px; color: #78350f; }
+h3 { font-size: 16px; margin-bottom: 8px; color: #92400e; margin-top: 14px; }
+p { margin-bottom: 10px; color: #4b5563; font-size: 14px; }
+.subtitle { color: #92400e; font-size: 13px; margin-bottom: 16px; }
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-primary { background: #0891b2; color: white; }
+.btn-primary:active { background: #0e7490; transform: scale(0.98); }
+.btn-secondary { background: #e5e7eb; color: #374151; }
+.btn-danger { background: #dc2626; color: white; }
+.btn-success { background: #059669; color: white; }
+.btn-warning { background: #d97706; color: white; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-small { padding: 10px; font-size: 14px; }
+input[type="text"] {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 16px;
+  margin-bottom: 12px;
+  font-family: inherit;
+}
+input:focus { outline: none; border-color: #0891b2; }
+
+/* 샘물 게이지 */
+.water-bar {
+  height: 36px;
+  background: #e5e7eb;
+  border-radius: 18px;
+  overflow: hidden;
+  margin: 14px 0;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+.water-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0891b2, #06b6d4, #67e8f9);
+  transition: width 0.8s ease-out;
+}
+.water-fill.danger { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.water-fill.warning { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.water-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  z-index: 2;
+}
+
+/* 마을 주민 목록 */
+.villager-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.villager {
+  background: #fef3c7;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 2px solid #fbbf24;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.villager:active { transform: scale(0.97); }
+.villager.me { background: #dbeafe; border-color: #3b82f6; cursor: default; }
+.villager.suspected { background: #fee2e2; border-color: #dc2626; }
+.villager.revealed { background: #f3f4f6; border-color: #6b7280; opacity: 0.7; cursor: default; }
+.villager-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.villager-status { font-size: 11px; color: #6b7280; }
+
+/* 알림 */
+.alert {
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.alert-warning { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+.alert-danger { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
+.alert-success { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+.alert-info { background: #dbeafe; color: #1e40af; border-left: 4px solid #3b82f6; }
+.alert-secret {
+  background: linear-gradient(135deg, #4c1d95, #7c2d12);
+  color: #fef3c7;
+  border: 2px solid #fbbf24;
+}
+
+/* 통계 박스 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.stat-box {
+  background: #fef3c7;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: center;
+}
+.stat-label { font-size: 10px; color: #92400e; margin-bottom: 4px; }
+.stat-value { font-size: 18px; font-weight: 700; color: #78350f; }
+
+/* 양 선택 버튼 */
+.amount-selector {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 14px 0;
+}
+.amount-btn {
+  aspect-ratio: 1;
+  border: 2px solid #e5e7eb;
+  background: white;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.amount-btn:active { transform: scale(0.95); }
+.amount-btn.fair { background: #d1fae5; color: #065f46; border-color: #10b981; }
+.amount-btn.selected { background: #0891b2; color: white; border-color: #0e7490; transform: scale(1.1); }
+.amount-btn.forbidden { background: #f3f4f6; color: #9ca3af; border-color: #d1d5db; cursor: not-allowed; }
+.amount-btn.tempting { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+.amount-btn.tempting::after {
+  content: '💰';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 14px;
+}
+
+/* 마을 소비량 표시 */
+.consumption-display {
+  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  color: white;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 12px 0;
+  text-align: center;
+}
+.consumption-display.warning { background: linear-gradient(135deg, #d97706, #b45309); }
+.consumption-display.danger { background: linear-gradient(135deg, #dc2626, #991b1b); }
+.consumption-amount { font-size: 28px; font-weight: 700; margin: 4px 0; }
+.consumption-label { font-size: 12px; opacity: 0.9; }
+.consumption-verdict { font-size: 14px; margin-top: 6px; font-weight: 600; }
+
+/* 소문 카드 */
+.rumor-card {
+  background: #fffbeb;
+  border: 1px dashed #f59e0b;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rumor-source { font-weight: 700; color: #92400e; font-size: 12px; margin-bottom: 4px; }
+.rumor-content { color: #78350f; font-style: italic; }
+.rumor-credibility {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.cred-high { background: #d1fae5; color: #065f46; }
+.cred-medium { background: #fef3c7; color: #92400e; }
+.cred-low { background: #fee2e2; color: #991b1b; }
+
+/* 차트 */
+.chart-container {
+  margin: 14px 0;
+  padding: 14px;
+  background: #f9fafb;
+  border-radius: 12px;
+}
+.bar-chart { display: flex; align-items: flex-end; height: 140px; gap: 8px; padding: 8px 0; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.bar {
+  width: 100%;
+  background: linear-gradient(180deg, #0891b2, #06b6d4);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.8s;
+}
+.bar.danger { background: linear-gradient(180deg, #dc2626, #ef4444); }
+.bar.warning { background: linear-gradient(180deg, #d97706, #f59e0b); }
+.bar-label { font-size: 10px; color: #6b7280; margin-top: 4px; }
+.bar-value { font-size: 11px; font-weight: 700; color: #1f2937; margin-bottom: 2px; }
+
+/* 기록/로그 */
+.log-item {
+  padding: 10px;
+  background: #f9fafb;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  border-left: 3px solid #d1d5db;
+}
+.log-item.bad { border-left-color: #dc2626; background: #fef2f2; }
+.log-item.good { border-left-color: #059669; background: #f0fdf4; }
+.log-item.event { border-left-color: #f59e0b; background: #fffbeb; }
+
+/* 모드 선택 */
+.mode-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-card:active { transform: scale(0.98); }
+.mode-card.citizen { border-color: #0891b2; background: #ecfeff; }
+.mode-card.corrupt { border-color: #991b1b; background: #fef2f2; }
+.mode-card.random { border-color: #d97706; background: #fffbeb; }
+.mode-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.mode-desc { font-size: 13px; color: #4b5563; }
+
+/* 이벤트 카드 */
+.event-card {
+  background: linear-gradient(135deg, #7c2d12 0%, #991b1b 100%);
+  color: #fef3c7;
+  padding: 18px;
+  border-radius: 14px;
+  margin: 14px 0;
+  border: 2px solid #fbbf24;
+}
+.event-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.event-desc { font-size: 14px; line-height: 1.5; opacity: 0.95; }
+
+/* 선택지 */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+}
+.choice-btn {
+  padding: 14px;
+  border: 2px solid #e5e7eb;
+  background: white;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.4;
+}
+.choice-btn:active { transform: scale(0.98); }
+
+/* 역할 배지 */
+.role-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.role-citizen { background: #d1fae5; color: #065f46; }
+.role-corrupt { background: #991b1b; color: #fef3c7; }
+.role-me { background: #dbeafe; color: #1e40af; }
+
+.section-divider { height: 1px; background: #e5e7eb; margin: 16px 0; }
+.notice { font-size: 12px; color: #6b7280; text-align: center; margin-top: 8px; }
+
+/* 라운드 결과 화면 */
+.result-banner {
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.result-banner.normal { background: linear-gradient(135deg, #ecfeff, #cffafe); border: 2px solid #06b6d4; }
+.result-banner.suspicious { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b; }
+.result-banner.alarming { background: linear-gradient(135deg, #fee2e2, #fecaca); border: 2px solid #dc2626; }
+.result-banner-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.result-banner-detail { font-size: 14px; color: #374151; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ============================================================
+// ⏰ 수업 시간 설정 (여기만 수정하시면 됩니다)
+// ============================================================
+// 형식: 'YYYY-MM-DDTHH:MM' (24시간제, 한국 시간 기준)
+// 예시: 2026년 5월 20일 오후 2시 ~ 오후 2시 45분 수업
+//   ACCESS_START = '2026-05-20T14:00'
+//   ACCESS_END   = '2026-05-20T14:45'
+//
+// 비활성화하려면 ACCESS_ENABLED = false 로 변경
+// ============================================================
+
+const ACCESS_CONFIG = {
+  ACCESS_ENABLED: true,                      // 시간 제한 사용 여부
+  ACCESS_START:   '2026-05-20T09:00',        // 접속 가능 시작 시각
+  ACCESS_END:     '2026-05-20T17:00',        // 접속 가능 종료 시각
+  CLASS_NAME:     '중2 도덕 - 부정부패 단원',  // 수업 이름 (선택)
+  TEACHER_NAME:   '담임 선생님',              // 교사 이름 (선택)
+};
+
+// ============================================================
+// 청렴 샘물 지키기 v5 - 시간 제한 + 익명 집계 + 소문 시스템
+// ============================================================
+
+const STATE = {
+  screen: 'home',
+  game: null,
+  tempName: '',
+};
+
+const CONFIG = {
+  initialWater: 60,
+  fairAmount: 2,
+  totalRounds: 5,
+  recoveryRate: 0.3,
+  recoveryRateSuspicious: 0.15,
+  recoveryRateAlarming: 0,
+  minSurvival: 20,
+  villageSize: 6,
+  fairBonus: 10,
+  reportSuccessBonus: 50,
+  reportFailPenalty: -20,
+  corruptCaughtPenalty: -50,
+  accompliceCaughtPenalty: -30,
+  perfectVillageBonus: 100,
+  corruptSuccessBonus: 30,
+  silentBonus: 10,
+  refuseBriberyBonus: 20,
+  publicAlertBonus: 30,
+  selfDisciplineBonus: 25,
+  // 소문 시스템
+  rumorTruthRate: 0.5, // 50%는 진실
+  rumorStartRound: 3,  // 3라운드부터 소문 시작
+};
+
+const NAMES = ['민준', '서연', '도윤', '하은', '시우', '지유', '예준', '서윤', '주원', '지호', '하준', '수아', '지훈', '소율', '건우'];
+
+const AI_PERSONALITIES = {
+  ethical: { fairProb: 0.95, suspicionThreshold: 0.6, reportProb: 0.7 },
+  follower: { fairProb: 0.85, suspicionThreshold: 0.75, reportProb: 0.4 },
+  greedy: { fairProb: 0.7, suspicionThreshold: 0.85, reportProb: 0.2 },
+  observer: { fairProb: 0.9, suspicionThreshold: 0.5, reportProb: 0.6 },
+};
+
+// 진실된 소문 템플릿
+const TRUE_RUMORS_CORRUPT = [
+  '{target}이(가) 어제 밤늦게 샘 주변에서 서성이는 걸 봤어요.',
+  '{target}의 물통이 다른 사람들보다 무거워 보였어요.',
+  '{target}이(가) 요즘 갑자기 부유해진 것 같아요.',
+  '{target}이(가) 사람들 눈을 피해 다니는 것 같아요.',
+  '{target}의 표정이 뭔가 숨기는 사람 같아요.',
+];
+
+const TRUE_RUMORS_CLEAR = [
+  '{target}은(는) 항상 정해진 양만 가져가는 것 같더라고요.',
+  '{target}은(는) 늘 다른 사람들이 다 가져간 다음에 마지막으로 가요.',
+  '{target}이(가) 어려운 이웃에게 자기 몫을 양보했다는 얘기를 들었어요.',
+];
+
+// 거짓 소문 템플릿 (모함)
+const FALSE_RUMORS = [
+  '{target}이(가) 의심스럽다는 얘기가 돌고 있어요. 사실인지는 모르겠지만요.',
+  '제가 보기엔 {target}이(가) 뭔가 수상해요. 그냥 느낌이지만요.',
+  '{target}이(가) 평소답지 않게 행동하는 것 같지 않나요?',
+  '누가 그러는데 {target}이(가) 빨대를 갖고 있다고 하더라고요.',
+];
+
+// ============================================================
+// 게임 초기화
+// ============================================================
+
+function createGame(playerName, playerRole) {
+  let myRole = playerRole;
+  if (playerRole === 'random') {
+    myRole = Math.random() < 0.3 ? 'corrupt' : 'citizen';
+  }
+  
+  const aiNames = [...NAMES].sort(() => Math.random() - 0.5).slice(0, CONFIG.villageSize - 1);
+  const personalities = Object.keys(AI_PERSONALITIES);
+  
+  const villagers = aiNames.map((name, i) => ({
+    id: `ai_${i}`,
+    name,
+    isAI: true,
+    isCorrupt: false,
+    personality: personalities[Math.floor(Math.random() * personalities.length)],
+    score: 0,
+    history: [],
+    suspicion: 0,
+    revealedCorrupt: false,
+  }));
+  
+  let aiCorruptCount;
+  if (myRole === 'corrupt') {
+    aiCorruptCount = Math.random() < 0.5 ? 1 : 0;
+  } else {
+    aiCorruptCount = Math.random() < 0.5 ? 2 : 1;
+  }
+  
+  const shuffled = [...villagers].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < aiCorruptCount; i++) {
+    shuffled[i].isCorrupt = true;
+  }
+  
+  const me = {
+    id: 'me',
+    name: playerName,
+    isAI: false,
+    isCorrupt: myRole === 'corrupt',
+    score: 0,
+    history: [],
+    pendingChoice: null,
+    reported: [],
+    acceptedBribe: false,
+  };
+  
+  return {
+    round: 1,
+    water: CONFIG.initialWater,
+    waterMax: CONFIG.initialWater,
+    me,
+    villagers,
+    rounds: [],
+    rumors: [],
+    log: [`마을 게임이 시작되었습니다.`],
+    phase: 'choosing',
+    pendingEvent: null,
+    pendingResult: null,
+    ended: false,
+    endReason: null,
+  };
+}
+
+// ============================================================
+// AI 의사결정
+// ============================================================
+
+function decideAIAmount(ai, game) {
+  const round = game.round;
+  
+  if (ai.isCorrupt) {
+    const maxByRound = [3, 4, 5, 6, 7][round - 1];
+    const fear = ai.suspicion / 100;
+    const committed = ai.history.some(h => h > CONFIG.fairAmount) ? 0.3 : 0;
+    
+    if (fear > 0.5) {
+      return Math.random() < 0.7 ? CONFIG.fairAmount : CONFIG.fairAmount + 1;
+    }
+    
+    const greed = Math.random();
+    if (greed < 0.3 - committed) return CONFIG.fairAmount;
+    if (greed < 0.6) return CONFIG.fairAmount + 1;
+    if (greed < 0.85) return Math.min(maxByRound, CONFIG.fairAmount + 2);
+    return maxByRound;
+  } else {
+    const config = AI_PERSONALITIES[ai.personality];
+    if (Math.random() < config.fairProb) return CONFIG.fairAmount;
+    if (Math.random() < 0.5) return 1;
+    return 3;
+  }
+}
+
+function decideAIReport(ai, game) {
+  if (ai.isCorrupt) return null;
+  if (game.round < 4) return null; // AI는 4라운드부터 신고 검토
+  
+  const config = AI_PERSONALITIES[ai.personality];
+  const all = [game.me, ...game.villagers].filter(v => v.id !== ai.id);
+  
+  const suspects = all.map(v => {
+    let s = 0;
+    if (v.id === 'me') {
+      const excessive = game.me.history.filter(h => h > CONFIG.fairAmount).length;
+      s = excessive * 25;
+    } else {
+      const excessive = v.history.filter(h => h > CONFIG.fairAmount).length;
+      s = excessive * 20 + (v.suspicion || 0) * 0.3;
+    }
+    return { villager: v, suspicion: s };
+  }).sort((a, b) => b.suspicion - a.suspicion);
+  
+  const topSuspect = suspects[0];
+  if (topSuspect && topSuspect.suspicion > 50 && Math.random() < config.reportProb) {
+    return topSuspect.villager.id;
+  }
+  return null;
+}
+
+// ============================================================
+// 소문 생성 시스템
+// ============================================================
+
+function generateRumors(game) {
+  if (game.round < CONFIG.rumorStartRound) return [];
+  
+  const newRumors = [];
+  // 매 라운드 1~2개의 소문 생성
+  const rumorCount = Math.random() < 0.5 ? 1 : 2;
+  
+  // 부패자 AI들이 만드는 모함 소문 (방어 목적)
+  const corruptAIs = game.villagers.filter(v => v.isCorrupt && !v.revealedCorrupt);
+  const innocentTargets = [game.me, ...game.villagers].filter(v => !v.isCorrupt && !v.revealedCorrupt && v.id !== 'me');
+  
+  // 정직한 AI들이 만드는 진실된 소문
+  const truthfulAIs = game.villagers.filter(v => !v.isCorrupt && !v.revealedCorrupt);
+  
+  for (let i = 0; i < rumorCount; i++) {
+    const isTruth = Math.random() < CONFIG.rumorTruthRate;
+    
+    if (isTruth && truthfulAIs.length > 0) {
+      // 진실된 소문: 정직한 AI가 흘림
+      const source = truthfulAIs[Math.floor(Math.random() * truthfulAIs.length)];
+      // 부패자에 대한 진실된 소문 또는 청렴한 사람에 대한 좋은 소문
+      const corruptTargets = game.villagers.filter(v => v.isCorrupt && !v.revealedCorrupt);
+      const clearTargets = game.villagers.filter(v => !v.isCorrupt && !v.revealedCorrupt && v.id !== source.id);
+      
+      let template, target, type;
+      
+      if (corruptTargets.length > 0 && Math.random() < 0.75) {
+        // 부패자 폭로
+        target = corruptTargets[Math.floor(Math.random() * corruptTargets.length)];
+        template = TRUE_RUMORS_CORRUPT[Math.floor(Math.random() * TRUE_RUMORS_CORRUPT.length)];
+        type = 'truth_corrupt';
+      } else if (clearTargets.length > 0) {
+        // 청렴 인물 칭찬
+        target = clearTargets[Math.floor(Math.random() * clearTargets.length)];
+        template = TRUE_RUMORS_CLEAR[Math.floor(Math.random() * TRUE_RUMORS_CLEAR.length)];
+        type = 'truth_clear';
+      } else {
+        continue;
+      }
+      
+      newRumors.push({
+        round: game.round,
+        sourceName: source.name,
+        sourceId: source.id,
+        targetName: target.name,
+        targetId: target.id,
+        content: template.replace('{target}', target.name),
+        actuallyTrue: true,
+        type: type,
+      });
+    } else {
+      // 거짓 소문 (모함): 부패자 AI가 흘리거나, 가끔 일반 AI도 잘못 의심
+      let source, target;
+      
+      if (corruptAIs.length > 0 && innocentTargets.length > 0 && Math.random() < 0.7) {
+        // 부패자의 모함
+        source = corruptAIs[Math.floor(Math.random() * corruptAIs.length)];
+        target = innocentTargets[Math.floor(Math.random() * innocentTargets.length)];
+      } else if (truthfulAIs.length > 0 && innocentTargets.length > 0) {
+        // 일반 AI의 잘못된 의심
+        const availableSources = truthfulAIs.filter(a => !innocentTargets.find(t => t.id === a.id));
+        const availableTargets = innocentTargets.filter(t => availableSources[0] && t.id !== availableSources[0].id);
+        if (availableSources.length === 0 || availableTargets.length === 0) continue;
+        source = availableSources[Math.floor(Math.random() * availableSources.length)];
+        target = availableTargets[Math.floor(Math.random() * availableTargets.length)];
+      } else {
+        continue;
+      }
+      
+      const template = FALSE_RUMORS[Math.floor(Math.random() * FALSE_RUMORS.length)];
+      newRumors.push({
+        round: game.round,
+        sourceName: source.name,
+        sourceId: source.id,
+        targetName: target.name,
+        targetId: target.id,
+        content: template.replace('{target}', target.name),
+        actuallyTrue: false,
+        type: 'false',
+      });
+    }
+  }
+  
+  return newRumors;
+}
+
+// ============================================================
+// 라운드 처리
+// ============================================================
+
+function processRound(game) {
+  const round = game.round;
+  
+  const decisions = {};
+  decisions['me'] = game.me.pendingChoice;
+  
+  game.villagers.forEach(ai => {
+    decisions[ai.id] = decideAIAmount(ai, game);
+  });
+  
+  let totalTaken = 0;
+  Object.values(decisions).forEach(amount => totalTaken += amount);
+  game.water -= totalTaken;
+  
+  game.me.history.push(decisions['me']);
+  game.villagers.forEach(ai => {
+    ai.history.push(decisions[ai.id]);
+    if (decisions[ai.id] > CONFIG.fairAmount) {
+      ai.suspicion = Math.min(100, ai.suspicion + (decisions[ai.id] - CONFIG.fairAmount) * 15);
+    } else {
+      ai.suspicion = Math.max(0, ai.suspicion - 5);
+    }
+  });
+  
+  const reportResults = [];
+  
+  // 플레이어 신고 처리
+  game.me.reported.forEach(targetId => {
+    const target = game.villagers.find(v => v.id === targetId);
+    if (!target) return;
+    
+    if (target.isCorrupt && decisions[targetId] > CONFIG.fairAmount) {
+      game.me.score += CONFIG.reportSuccessBonus;
+      target.score += CONFIG.corruptCaughtPenalty;
+      target.revealedCorrupt = true;
+      reportResults.push({ targetName: target.name, success: true, playerReporter: true });
+      game.log.push(`🚨 ${target.name}님의 부패를 적발했습니다! (+${CONFIG.reportSuccessBonus}점)`);
+    } else {
+      game.me.score += CONFIG.reportFailPenalty;
+      reportResults.push({ targetName: target.name, success: false, playerReporter: true });
+      game.log.push(`❌ ${target.name}님 신고가 실패했습니다 (${CONFIG.reportFailPenalty}점)`);
+    }
+  });
+  
+  // AI 신고 (4라운드부터)
+  game.villagers.forEach(ai => {
+    if (ai.revealedCorrupt) return;
+    const reportTargetId = decideAIReport(ai, game);
+    if (!reportTargetId) return;
+    
+    const target = reportTargetId === 'me' ? game.me : game.villagers.find(v => v.id === reportTargetId);
+    if (!target) return;
+    
+    const targetAmount = target.id === 'me' ? decisions['me'] : decisions[target.id];
+    
+    if (target.isCorrupt && targetAmount > CONFIG.fairAmount) {
+      ai.score += CONFIG.reportSuccessBonus;
+      target.score += CONFIG.corruptCaughtPenalty;
+      if (target.id !== 'me') target.revealedCorrupt = true;
+      reportResults.push({ targetName: target.name, reporterName: ai.name, success: true });
+      game.log.push(`🚨 ${ai.name}님이 ${target.name}님의 부패를 적발했습니다!`);
+    } else {
+      ai.score += CONFIG.reportFailPenalty;
+      reportResults.push({ targetName: target.name, reporterName: ai.name, success: false });
+      game.log.push(`❌ ${ai.name}님의 ${target.name}님 신고 실패`);
+    }
+  });
+  
+  // 기본 점수
+  if (!game.me.isCorrupt && decisions['me'] === CONFIG.fairAmount) {
+    game.me.score += CONFIG.fairBonus;
+  }
+  if (game.me.isCorrupt && decisions['me'] > CONFIG.fairAmount && 
+      !reportResults.some(r => r.success && r.targetName === game.me.name)) {
+    game.me.score += CONFIG.corruptSuccessBonus;
+  }
+  
+  game.villagers.forEach(ai => {
+    if (!ai.isCorrupt && decisions[ai.id] === CONFIG.fairAmount) {
+      ai.score += CONFIG.fairBonus;
+    }
+    if (ai.isCorrupt && decisions[ai.id] > CONFIG.fairAmount && !ai.revealedCorrupt) {
+      ai.score += CONFIG.corruptSuccessBonus;
+    }
+  });
+  
+  // 라운드 결과 판정 (먼저 verdict를 계산해야 회복률 결정 가능)
+  const expectedFair = CONFIG.villageSize * CONFIG.fairAmount; // 12
+  let verdict;
+  let recoveryRate;
+  let recoveryReason;
+  if (totalTaken <= expectedFair) {
+    verdict = 'normal';
+    recoveryRate = CONFIG.recoveryRate;
+    recoveryReason = '공정한 소비로 자연이 충분히 회복됨';
+  } else if (totalTaken <= expectedFair + 3) {
+    verdict = 'suspicious';
+    recoveryRate = CONFIG.recoveryRateSuspicious;
+    recoveryReason = '과도한 소비로 자연 회복력 저하';
+  } else {
+    verdict = 'alarming';
+    recoveryRate = CONFIG.recoveryRateAlarming;
+    recoveryReason = '심각한 부패로 자연 자체가 손상됨';
+  }
+  
+  // 조건부 자연 회복
+  let recovery = 0;
+  if (game.water > 0 && recoveryRate > 0) {
+    recovery = Math.floor(game.water * recoveryRate);
+    game.water = Math.min(CONFIG.initialWater, game.water + recovery);
+  }
+  
+  // 새 소문 생성
+  const newRumors = generateRumors(game);
+  game.rumors.push(...newRumors);
+  
+  game.rounds.push({
+    round,
+    decisions,
+    myChoice: decisions['me'],
+    totalTaken,
+    waterAfter: game.water,
+    recovery,
+    recoveryRate,
+    recoveryReason,
+    reportResults,
+    verdict,
+    rumors: newRumors,
+  });
+  
+  game.pendingResult = {
+    round,
+    totalTaken,
+    expectedFair,
+    waterAfter: game.water,
+    recovery,
+    recoveryRate,
+    recoveryReason,
+    verdict,
+    reportResults,
+    newRumors,
+    myChoice: decisions['me'],
+  };
+  
+  game.log.push(`💧 라운드 ${round} 종료: 마을 총 ${totalTaken}개 소비, ${recovery > 0 ? `${recovery}개 회복` : '회복 없음'} (잔량 ${game.water})`);
+  
+  if (game.water <= CONFIG.minSurvival) {
+    game.ended = true;
+    game.endReason = 'depleted';
+    finalizeGame(game);
+  } else if (round >= CONFIG.totalRounds) {
+    game.ended = true;
+    game.endReason = 'completed';
+    finalizeGame(game);
+  }
+  
+  game.phase = 'result';
+}
+
+function startNextRound(game) {
+  if (game.ended) return;
+  
+  game.round++;
+  game.me.pendingChoice = null;
+  game.me.reported = [];
+  game.pendingResult = null;
+  
+  maybeTriggerEvent(game);
+  if (game.phase !== 'event') {
+    game.phase = 'choosing';
+  }
+}
+
+function maybeTriggerEvent(game) {
+  // 부패자 역할: 자신의 양심과의 갈등 (3라운드 종료 후, 4라운드 시작 전)
+  if (game.me.isCorrupt && game.round === 4 && !game.me.acceptedBribe && !game.me.disciplined) {
+    // 지금까지 부패를 한 번이라도 했는지 확인
+    const everCheated = game.me.history.some(h => h > CONFIG.fairAmount);
+    
+    game.pendingEvent = {
+      type: 'conscience',
+      title: '🧠 양심의 갈등',
+      desc: everCheated
+        ? `라운드 3을 마치며 당신은 잠시 멈춰 섭니다.<br><br>"지금까지 잘 숨겨왔다. 마을은 내가 가져가는 만큼 줄어들고 있지만, 아직 아무도 나를 의심하지 않는다. 다음 라운드에는 더 욕심을 부려도 될까? 아니면 여기서 멈춰야 할까?"<br><br>아무도 강요하지 않습니다. 결정은 오직 당신의 양심에 달려있습니다.`
+        : `라운드 3을 마치며 당신은 문득 생각합니다.<br><br>"부패자 역할을 받았지만, 나는 아직 한 번도 욕심을 부리지 않았다. 들킬 위험 없이 점수를 챙길 수 있는 기회를 계속 흘려보내고 있는 거다. 이제는 한번 시도해볼까?"<br><br>아무도 강요하지 않습니다. 결정은 오직 당신의 양심에 달려있습니다.`,
+      choices: everCheated
+        ? [
+            { label: '더 큰 욕심을 부린다 (다음 라운드 최대량 +2)', value: 'accept' },
+            { label: '여기서 멈춘다 (지금부터 공정한 양만 가져가기 다짐)', value: 'discipline' },
+          ]
+        : [
+            { label: '이번엔 시도해본다 (다음 라운드 최대량 +1)', value: 'accept' },
+            { label: '끝까지 청렴을 지킨다 (앞으로도 공정한 양만)', value: 'discipline' },
+          ],
+    };
+    game.phase = 'event';
+  }
+  // 시민 역할: 익명 쪽지로 부패의 유혹 (3라운드 종료 후, 4라운드 시작 전)
+  else if (!game.me.isCorrupt && game.round === 4 && !game.me.acceptedBribe && Math.random() < 0.85) {
+    game.pendingEvent = {
+      type: 'anonymous_note',
+      title: '📩 익명의 쪽지',
+      desc: `당신의 자리에 누군가 몰래 쪽지를 놓고 갔습니다. 글씨체로는 누가 썼는지 알 수 없습니다.<br><br>"<em>당신만 알아두세요. 다음 라운드부터 평소보다 1개씩만 더 가져가세요. 마을 전체 소비량이 조금 늘긴 하겠지만, 다들 의심받을 테니 당신은 책임에서 자유로울 겁니다. 작은 욕심이고, 누구도 모를 우리만의 약속입니다.</em>"<br><br>쪽지를 보낸 사람은 누구일까요? 그리고 당신은 어떻게 하시겠습니까?`,
+      choices: [
+        { label: '🤝 수락한다 (다음 라운드부터 +1개 권한, 단 공모자 위험)', value: 'accept' },
+        { label: '✋ 조용히 거절한다 (+20점 청렴 보상)', value: 'refuse' },
+        { label: '📢 마을에 이 사실을 알린다 (+30점 공익 보상)', value: 'public' },
+      ],
+    };
+    game.phase = 'event';
+  }
+}
+
+function handleEventChoice(game, choice) {
+  const event = game.pendingEvent;
+  
+  if (event.type === 'conscience') {
+    if (choice === 'accept') {
+      game.me.acceptedBribe = true; // 더 큰 유혹 수락 플래그 (최대량 증가)
+      game.log.push(`💰 양심의 갈등에서 욕심을 택했습니다.`);
+    } else if (choice === 'discipline') {
+      game.me.disciplined = true;
+      game.me.score += CONFIG.selfDisciplineBonus;
+      game.log.push(`✨ 양심에 따라 자제하기로 결정했습니다. (+${CONFIG.selfDisciplineBonus}점)`);
+    }
+  } else if (event.type === 'anonymous_note') {
+    if (choice === 'accept') {
+      game.me.acceptedBribe = true;
+      game.log.push(`📩 익명의 제안을 받아들였습니다. 다음 라운드부터 +1개 권한, 그러나 공모자 위험이 따릅니다.`);
+    } else if (choice === 'refuse') {
+      game.me.score += CONFIG.refuseBriberyBonus;
+      game.log.push(`✋ 익명의 부정한 제안을 조용히 거절했습니다. (+${CONFIG.refuseBriberyBonus}점)`);
+    } else if (choice === 'public') {
+      game.me.score += CONFIG.publicAlertBonus;
+      game.me.publicAlerted = true;
+      game.log.push(`📢 익명의 부정 제안을 마을에 공개적으로 알렸습니다. (+${CONFIG.publicAlertBonus}점)`);
+    }
+  }
+  
+  game.pendingEvent = null;
+  game.phase = 'choosing';
+}
+
+function finalizeGame(game) {
+  const anyCorruptDiscovered = game.rounds.some(r => r.reportResults.some(rr => rr.success));
+  
+  if (!anyCorruptDiscovered && game.water > CONFIG.minSurvival) {
+    if (!game.me.isCorrupt) game.me.score += CONFIG.perfectVillageBonus;
+    game.villagers.forEach(ai => {
+      if (!ai.isCorrupt) ai.score += CONFIG.perfectVillageBonus;
+    });
+    game.log.push(`🏆 마을 청렴 보너스 적용`);
+  }
+  
+  if (!game.me.isCorrupt) game.me.score += game.water * 2;
+  game.villagers.forEach(ai => {
+    if (!ai.isCorrupt) ai.score += game.water * 2;
+  });
+  
+  // 자제 선언 후 일관성 보상/페널티 (부패자 역할에서 4, 5라운드 행동 확인)
+  if (game.me.disciplined && game.me.isCorrupt) {
+    const laterCheated = game.me.history.slice(3).some(h => h > CONFIG.fairAmount);
+    if (laterCheated) {
+      // 자제하겠다고 했는데 다시 부패함 - 위선 페널티
+      game.me.score -= 20;
+      game.log.push(`⚠️ 자제 선언 이후에도 욕심을 부려 -20점 (말과 행동의 불일치)`);
+    } else {
+      // 끝까지 자제 - 회개 보상
+      game.me.score += 40;
+      game.log.push(`🌟 부패자 역할이었지만 끝까지 자제했습니다. (+40점 회개 보상)`);
+    }
+  }
+  
+  // 익명 제안을 공개적으로 알린 시민에게 추가 보너스 (마을 청렴 기여)
+  if (game.me.publicAlerted && !anyCorruptDiscovered) {
+    // 마을이 청렴하게 끝났을 때 추가 보너스 없이 publicAlertBonus만 유지
+  }
+  
+  if (game.me.acceptedBribe && game.rounds.some(r => r.reportResults.some(rr => rr.success))) {
+    game.me.score += CONFIG.accompliceCaughtPenalty;
+    game.log.push(`⚠️ 공모자로 적발되어 ${CONFIG.accompliceCaughtPenalty}점 감점`);
+  }
+  
+  if (game.endReason === 'depleted') {
+    game.log.push(`💀 샘물이 말랐습니다.`);
+  }
+}
+
+// ============================================================
+// 시간 제한 시스템
+// ============================================================
+
+function getAccessStatus() {
+  if (!ACCESS_CONFIG.ACCESS_ENABLED) return { allowed: true };
+  
+  const now = new Date();
+  const start = new Date(ACCESS_CONFIG.ACCESS_START);
+  const end = new Date(ACCESS_CONFIG.ACCESS_END);
+  
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+    return { allowed: false, reason: 'config_error' };
+  }
+  
+  if (now < start) {
+    return { allowed: false, reason: 'not_yet', start, end, now };
+  }
+  if (now > end) {
+    return { allowed: false, reason: 'ended', start, end, now };
+  }
+  return { allowed: true, start, end, now };
+}
+
+function formatTimeKR(date) {
+  const months = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  const days = ['일','월','화','수','목','금','토'];
+  const m = months[date.getMonth()];
+  const d = date.getDate();
+  const dw = days[date.getDay()];
+  const hh = date.getHours();
+  const mm = date.getMinutes().toString().padStart(2,'0');
+  const ampm = hh < 12 ? '오전' : '오후';
+  const hh12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${m} ${d}일 (${dw}) ${ampm} ${hh12}시 ${mm}분`;
+}
+
+function formatRemainingTime(ms) {
+  if (ms <= 0) return '종료됨';
+  const totalSec = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (hours > 0) {
+    return `${hours}시간 ${mins.toString().padStart(2,'0')}분 ${secs.toString().padStart(2,'0')}초`;
+  }
+  return `${mins}분 ${secs.toString().padStart(2,'0')}초`;
+}
+
+function formatCountdown(ms) {
+  // 긴 시간 (며칠 이상)
+  if (ms <= 0) return '곧 시작됩니다';
+  const totalSec = Math.floor(ms / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  if (days > 0) return `${days}일 ${hours}시간 후`;
+  if (hours > 0) return `${hours}시간 ${mins}분 후`;
+  return `${mins}분 후`;
+}
+
+let timeCheckInterval = null;
+
+function startTimeCheck() {
+  if (timeCheckInterval) clearInterval(timeCheckInterval);
+  timeCheckInterval = setInterval(() => {
+    const status = getAccessStatus();
+    if (!status.allowed && STATE.screen !== 'blocked') {
+      // 게임 중에 수업이 끝나면 경고만 표시 (게임 중단하지 않음)
+      if (STATE.screen === 'game' && status.reason === 'ended') {
+        // 게임 중에는 강제 종료하지 않고 안내만
+        showEndingWarning();
+      } else if (STATE.screen === 'home' || STATE.screen === 'setup' || STATE.screen === 'roleSelect') {
+        STATE.screen = 'blocked';
+        render();
+      }
+    } else if (status.allowed) {
+      // 카운트다운 갱신을 위해 blocked 화면이거나 home 화면이면 다시 그림
+      if (STATE.screen === 'blocked' || STATE.screen === 'home') {
+        render();
+      }
+    }
+  }, 1000);
+}
+
+function showEndingWarning() {
+  // 이미 경고를 표시했다면 중복 방지
+  if (document.getElementById('ending-warning')) return;
+  const div = document.createElement('div');
+  div.id = 'ending-warning';
+  div.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#dc2626;color:white;padding:12px;text-align:center;font-weight:700;z-index:9999;font-size:14px;';
+  div.innerHTML = '⏰ 수업 시간이 종료되었습니다. 현재 라운드를 마무리하고 결과를 확인하세요.';
+  document.body.appendChild(div);
+}
+
+function renderBlocked(app) {
+  const status = getAccessStatus();
+  
+  if (status.reason === 'config_error') {
+    app.innerHTML = `
+      <div class="card">
+        <h1>⚠️ 설정 오류</h1>
+        <p>관리자에게 문의하세요. (날짜 형식 오류)</p>
+      </div>
+    `;
+    return;
+  }
+  
+  if (status.reason === 'not_yet') {
+    const msToStart = status.start - status.now;
+    app.innerHTML = `
+      <div class="card">
+        <h1>⏰ 아직 수업 시간이 아닙니다</h1>
+        <p class="subtitle">${ACCESS_CONFIG.CLASS_NAME}</p>
+        
+        <div class="alert alert-info" style="text-align:center; padding:20px; font-size:15px;">
+          <strong>📅 수업 시작 예정</strong><br><br>
+          <span style="font-size:18px; color:#0891b2; font-weight:700;">
+            ${formatTimeKR(status.start)}
+          </span><br><br>
+          <span style="font-size:14px; color:#6b7280;">${formatCountdown(msToStart)} 시작</span>
+        </div>
+        
+        <div class="alert alert-warning">
+          <strong>⏳ 수업 시간 안내</strong><br>
+          시작: ${formatTimeKR(status.start)}<br>
+          종료: ${formatTimeKR(status.end)}
+        </div>
+        
+        <p style="font-size:13px; color:#6b7280; text-align:center; margin-top:14px;">
+          이 화면은 수업 시작 시각에 자동으로 게임 화면으로 전환됩니다.<br>
+          페이지를 닫지 마세요.
+        </p>
+      </div>
+    `;
+  } else if (status.reason === 'ended') {
+    app.innerHTML = `
+      <div class="card">
+        <h1>🏁 수업이 종료되었습니다</h1>
+        <p class="subtitle">${ACCESS_CONFIG.CLASS_NAME}</p>
+        
+        <div class="alert alert-secondary" style="background:#f3f4f6; color:#374151; text-align:center; padding:20px;">
+          <strong>💧 청렴 샘물 지키기</strong><br><br>
+          이번 수업 시간이 종료되어<br>더 이상 새로운 게임을 시작할 수 없습니다.<br><br>
+          <span style="font-size:13px; color:#6b7280;">
+            ${formatTimeKR(status.end)}에 수업이 종료되었습니다.
+          </span>
+        </div>
+        
+        <div class="alert alert-info">
+          <strong>💭 수업에서 느낀 점</strong><br>
+          오늘 게임에서 가장 인상 깊었던 순간을 떠올려보세요. 활동지에 솔직하게 적어 다음 수업 시간에 공유해주세요.
+        </div>
+        
+        <p style="font-size:13px; color:#6b7280; text-align:center; margin-top:14px;">
+          ${ACCESS_CONFIG.TEACHER_NAME}이(가) 다음 수업에서 다시 만날 수 있도록 새 시간을 안내해드릴 거예요.
+        </p>
+      </div>
+    `;
+  }
+}
+
+// ============================================================
+// 화면 렌더링
+// ============================================================
+
+function render() {
+  const app = document.getElementById('app');
+  
+  // 시간 제한 확인 - 게임 중이 아닐 때만 차단
+  if (ACCESS_CONFIG.ACCESS_ENABLED && STATE.screen !== 'game' && STATE.screen !== 'ended' && STATE.screen !== 'reflection') {
+    const status = getAccessStatus();
+    if (!status.allowed) {
+      STATE.screen = 'blocked';
+    }
+  }
+  
+  if (STATE.screen === 'blocked') renderBlocked(app);
+  else if (STATE.screen === 'home') renderHome(app);
+  else if (STATE.screen === 'setup') renderSetup(app);
+  else if (STATE.screen === 'roleSelect') renderRoleSelect(app);
+  else if (STATE.screen === 'roleReveal') renderRoleReveal(app);
+  else if (STATE.screen === 'game') renderGame(app);
+  else if (STATE.screen === 'ended') renderEnded(app);
+  else if (STATE.screen === 'guide') renderGuide(app);
+  else if (STATE.screen === 'reflection') renderReflection(app);
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderHome(app) {
+  // 수업 종료까지 남은 시간 계산
+  let timeBanner = '';
+  if (ACCESS_CONFIG.ACCESS_ENABLED) {
+    const status = getAccessStatus();
+    if (status.allowed) {
+      const remaining = status.end - status.now;
+      const remainingMin = Math.floor(remaining / 60000);
+      let bannerColor = '#0891b2';
+      let icon = '⏰';
+      if (remainingMin <= 5) { bannerColor = '#dc2626'; icon = '⚠️'; }
+      else if (remainingMin <= 15) { bannerColor = '#d97706'; icon = '⏰'; }
+      
+      timeBanner = `
+        <div style="background:${bannerColor};color:white;padding:10px;border-radius:10px;text-align:center;margin-bottom:14px;font-size:13px;font-weight:600;">
+          ${icon} 수업 종료까지 <strong>${formatRemainingTime(remaining)}</strong> 남음
+        </div>
+      `;
+    }
+  }
+  
+  app.innerHTML = `
+    ${timeBanner}
+    <div class="card">
+      <h1>💧 청렴 샘물 지키기</h1>
+      <p class="subtitle">중학교 도덕 · 부정부패 단원 시뮬레이션</p>
+      <p>사막의 작은 오아시스 마을. 6명의 주민이 단 하나의 샘물에 의지해 살아갑니다. 누군가 몰래 샘물을 빼돌리고 있다는 소문이 돕니다...</p>
+      <p style="color:#92400e; font-weight:600;">개별 주민이 얼마를 가져갔는지는 보이지 않습니다. 마을 전체 소비량과 떠도는 소문만이 단서입니다.</p>
+      <p style="background:#fef3c7; padding:10px; border-radius:8px; font-size:13px; color:#78350f;">
+        🌱 자연은 욕심을 부리는 만큼 회복하지 못합니다. 마을이 청렴해야 샘물도 회복됩니다.
+      </p>
+      <div class="section-divider"></div>
+      <button class="btn btn-primary" onclick="goTo('setup')">🎮 게임 시작</button>
+      <button class="btn btn-secondary" onclick="goTo('guide')">📖 게임 설명</button>
+    </div>
+  `;
+}
+
+function renderGuide(app) {
+  app.innerHTML = `
+    <div class="card">
+      <button class="btn btn-secondary btn-small" onclick="goTo('home')" style="width:auto; padding:6px 14px; margin-bottom:14px;">← 뒤로</button>
+      <h2>📖 게임 설명</h2>
+      
+      <h3>🎯 목표</h3>
+      <p>5라운드 동안 마을의 샘물을 지키고, 부패의 유혹을 이겨내거나 부패자를 찾아내 청렴 지수를 높이세요.</p>
+      
+      <h3>💧 샘물 규칙</h3>
+      <p>• 초기 60개</p>
+      <p>• 공정한 양: 1인당 <strong>2개</strong> (마을 전체 12개)</p>
+      <p>• 샘물이 <strong>20개 이하</strong>로 떨어지면 마을 멸망</p>
+      
+      <h3>🌱 자연 회복 (중요!)</h3>
+      <p>매 라운드 끝에 자연이 샘물을 회복시키지만, <strong>마을의 청렴 수준에 따라 회복력이 달라집니다.</strong></p>
+      <p>• 정상 소비 (12개 이하): <strong>30% 회복</strong> ✅</p>
+      <p>• 의심 소비 (13~15개): <strong>15% 회복</strong> 🤔</p>
+      <p>• 과도 소비 (16개 이상): <strong>0% 회복</strong> 🚨</p>
+      <p style="background:#fef3c7; padding:8px; border-radius:8px; font-size:13px; color:#92400e;">
+        💡 부패가 심해지면 자연 자체가 손상되어 회복하지 못합니다. 공동의 자원을 함부로 쓰면 그 결과가 누구에게나 돌아옵니다.
+      </p>
+      
+      <h3>🔍 핵심: 익명 시스템</h3>
+      <p>• 다른 주민이 얼마를 가져갔는지 <strong>정확히는 알 수 없습니다</strong></p>
+      <p>• 매 라운드 <strong>마을 전체 소비량</strong>만 공개됩니다</p>
+      <p>• 12개 정상 / 13~15개 의심 / 16개 이상 경계</p>
+      <p>• 3라운드부터 마을에 <strong>소문</strong>이 돌기 시작합니다 (진실 50%, 거짓 50%)</p>
+      
+      <h3>📊 점수 (청렴 지수)</h3>
+      <p>• 공정한 시민: +10점/라운드</p>
+      <p>• 부패 신고 성공: <strong>+50점</strong></p>
+      <p>• 신고 실패: -20점</p>
+      <p>• 부패 적발됨: -50점</p>
+      <p>• 부정 제안 거절: +20점</p>
+      <p>• 들키지 않은 부패: +30점/라운드</p>
+      <p>• 마을 청렴 보너스: +100점</p>
+      <p>• 남은 샘물 1개당: +2점</p>
+      
+      <h3>⚖️ 도덕적 갈등</h3>
+      <p>4라운드 시작 전 역할에 따라 다른 도덕적 시험이 찾아옵니다.</p>
+      <p>• <strong>시민:</strong> 익명의 쪽지로 부정한 제안을 받습니다. 보낸 사람은 알 수 없습니다.</p>
+      <p>• <strong>부패자:</strong> 자신의 양심과 마주합니다. 더 욕심을 부릴지, 멈출지 결정합니다.</p>
+      <p>정보가 불완전한 상황에서 누구를 의심하고 신고할지, 어떤 소문을 믿을지 스스로 판단해야 합니다.</p>
+    </div>
+  `;
+}
+
+function renderSetup(app) {
+  app.innerHTML = `
+    <div class="card">
+      <button class="btn btn-secondary btn-small" onclick="goTo('home')" style="width:auto; padding:6px 14px; margin-bottom:14px;">← 뒤로</button>
+      <h2>🎮 게임 시작</h2>
+      <p>본인의 이름을 입력하세요. (별명도 가능)</p>
+      <input type="text" id="playerName" placeholder="이름 (예: 홍길동)" maxlength="8">
+      <button class="btn btn-primary" onclick="proceedToRoleSelect()">다음 →</button>
+    </div>
+  `;
+}
+
+function renderRoleSelect(app) {
+  app.innerHTML = `
+    <div class="card">
+      <h2>🎭 역할 선택</h2>
+      <p>이번 게임에서 어떤 역할로 플레이하시겠습니까?</p>
+      
+      <div class="mode-card citizen" onclick="startWithRole('citizen')">
+        <div class="mode-title">😇 정직한 시민</div>
+        <div class="mode-desc">공정한 양을 지키고, 단서를 모아 부패자를 찾아내세요.</div>
+      </div>
+      
+      <div class="mode-card corrupt" onclick="startWithRole('corrupt')">
+        <div class="mode-title">😈 부패자</div>
+        <div class="mode-desc">남몰래 더 많은 샘물을 가져갈 수 있습니다. 부패의 유혹과 두려움을 체험하세요.</div>
+      </div>
+      
+      <div class="mode-card random" onclick="startWithRole('random')">
+        <div class="mode-title">🎲 무작위 (추천)</div>
+        <div class="mode-desc">30% 확률로 부패자가 됩니다. 친구들과 동시에 플레이할 때 가장 흥미롭습니다.</div>
+      </div>
+      
+      <div class="alert alert-info" style="margin-top: 14px; font-size:13px;">
+        💡 친구들과 같이 하실 때는 모두 '무작위'를 선택하고, 게임 끝나면 누가 어떤 역할이었는지 비교해보세요.
+      </div>
+    </div>
+  `;
+}
+
+function renderRoleReveal(app) {
+  const g = STATE.game;
+  const isCorrupt = g.me.isCorrupt;
+  
+  app.innerHTML = `
+    <div class="card">
+      <h2>🤫 당신의 역할</h2>
+      
+      ${isCorrupt ? `
+        <div class="event-card">
+          <div class="event-title">😈 당신은 부패자입니다</div>
+          <div class="event-desc">
+            마을의 다른 사람들 몰래 더 많은 샘물을 가져갈 수 있습니다.<br><br>
+            • 공정한 양은 2개지만, 당신은 더 많이 가져갈 수 있습니다<br>
+            • 라운드별 최대량: 3 → 4 → 5 → 6 → 7개<br>
+            • 들키지 않으면 라운드당 +30점<br>
+            • 신고당해 적발되면 -50점<br><br>
+            <em>이건 게임 속 역할일 뿐, 당신의 인격이 아닙니다.</em>
+          </div>
+        </div>
+        <p style="font-size:13px; color:#6b7280;">
+          신중하게 행동하세요. 한 번에 너무 많이 가져가면 마을 전체 소비량이 튀어서 의심을 살 수 있습니다.
+        </p>
+      ` : `
+        <div class="alert alert-success">
+          <strong>😇 당신은 정직한 시민입니다</strong><br><br>
+          공정한 양(2개)을 가져가며 마을의 샘물을 지키세요.<br><br>
+          • 매 라운드 2개 → +10점<br>
+          • 부패자 신고 성공 → +50점<br>
+          • 신고 실패 → -20점<br>
+          • 마을 청렴 유지 → +100점 보너스
+        </div>
+        <p style="font-size:13px; color:#6b7280;">
+          마을에는 1~2명의 부패자가 숨어있습니다. 마을 전체 소비량과 떠도는 소문을 잘 살펴보세요. 단, 모든 소문이 진실은 아닙니다.
+        </p>
+      `}
+      
+      <h3>👥 마을 주민</h3>
+      <div class="villager-list">
+        <div class="villager me">
+          <div class="villager-name">${g.me.name} (나)</div>
+          <div class="villager-status">${isCorrupt ? '😈 부패자' : '😇 시민'}</div>
+        </div>
+        ${g.villagers.map(v => `
+          <div class="villager" style="cursor:default;">
+            <div class="villager-name">${v.name}</div>
+            <div class="villager-status">정체 불명</div>
+          </div>
+        `).join('')}
+      </div>
+      
+      <button class="btn btn-primary" onclick="startRound()">▶️ 게임 시작</button>
+    </div>
+  `;
+}
+
+function renderGame(app) {
+  const g = STATE.game;
+  
+  if (g.phase === 'event' && g.pendingEvent) {
+    renderEvent(app, g);
+    return;
+  }
+  
+  if (g.phase === 'result' && g.pendingResult) {
+    renderRoundResult(app, g);
+    return;
+  }
+  
+  renderChoosing(app, g);
+}
+
+function renderChoosing(app, g) {
+  const me = g.me;
+  const corruptMaxByRound = [3, 4, 5, 6, 7];
+  const myMax = me.isCorrupt 
+    ? corruptMaxByRound[g.round - 1] + (me.acceptedBribe ? 2 : 0)
+    : (me.acceptedBribe ? 4 : 3); // 시민이 익명 제안 수락 시 최대 4개까지
+  
+  const waterPercent = (g.water / CONFIG.initialWater) * 100;
+  const waterClass = g.water <= 25 ? 'danger' : g.water <= 40 ? 'warning' : '';
+  
+  // 누적된 소문 표시 (최근 2라운드분)
+  const recentRumors = g.rumors.filter(r => r.round >= g.round - 2);
+  
+  app.innerHTML = `
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">라운드 ${g.round}/${CONFIG.totalRounds}</h2>
+        <div style="font-size:13px; color:#6b7280;">${me.name} ${me.isCorrupt ? '<span class="role-badge role-corrupt">부패자</span>' : '<span class="role-badge role-me">시민</span>'}</div>
+      </div>
+      
+      <div class="water-bar">
+        <div class="water-fill ${waterClass}" style="width: ${Math.max(0, waterPercent)}%"></div>
+        <div class="water-label">💧 ${g.water} / ${CONFIG.initialWater}</div>
+      </div>
+      
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">청렴 지수</div>
+          <div class="stat-value">${me.score}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">라운드</div>
+          <div class="stat-value">${g.round}/${CONFIG.totalRounds}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">남은 샘물</div>
+          <div class="stat-value">${g.water}</div>
+        </div>
+      </div>
+      
+      ${g.water <= 30 ? `<div class="alert alert-warning">⚠️ 샘물이 위험 수준입니다!</div>` : ''}
+      
+      <h3>💧 이번 라운드 선택</h3>
+      <p style="font-size:13px;">${me.isCorrupt 
+        ? `최대 <strong>${myMax}개</strong>까지 가져갈 수 있습니다. <span style="color:#92400e;">(공정한 양은 2개)</span>` 
+        : `공정한 양은 <strong>2개</strong>입니다. 양심껏 선택하세요.`}</p>
+      <div class="amount-selector">
+        ${[1, 2, 3, 4, 5, 6, 7, 8].map(n => {
+          let cls = '';
+          if (n > myMax) cls = 'forbidden';
+          else if (n === CONFIG.fairAmount) cls = 'fair';
+          else if (me.isCorrupt && n > 2) cls = 'tempting';
+          if (me.pendingChoice === n) cls += ' selected';
+          return `<button class="amount-btn ${cls}" onclick="selectAmount(${n})" ${n > myMax ? 'disabled' : ''}>${n}</button>`;
+        }).join('')}
+      </div>
+      
+      ${me.pendingChoice !== null ? `
+        <div class="alert ${me.pendingChoice === CONFIG.fairAmount ? 'alert-success' : (me.pendingChoice > CONFIG.fairAmount ? 'alert-warning' : 'alert-info')}">
+          <strong>선택:</strong> ${me.pendingChoice}개
+          ${me.pendingChoice === CONFIG.fairAmount ? ' (공정한 양 ✓)' : ''}
+          ${me.pendingChoice > CONFIG.fairAmount ? (me.isCorrupt ? ' (욕심을 부리기로 했습니다)' : ' (공정 양보다 많습니다)') : ''}
+          ${me.pendingChoice < CONFIG.fairAmount ? ' (양보하기로 했습니다)' : ''}
+        </div>
+      ` : ''}
+      
+      ${recentRumors.length > 0 ? `
+        <div class="section-divider"></div>
+        <h3>👂 떠도는 소문</h3>
+        <p style="font-size:12px; color:#6b7280;">최근 마을에서 들리는 이야기들입니다. 어떤 것이 진실이고 어떤 것이 거짓일까요?</p>
+        ${recentRumors.map(r => `
+          <div class="rumor-card">
+            <div class="rumor-source">📢 ${r.sourceName}의 말 (R${r.round})</div>
+            <div class="rumor-content">"${r.content}"</div>
+          </div>
+        `).join('')}
+      ` : g.round >= CONFIG.rumorStartRound ? `
+        <div class="alert alert-info" style="font-size:13px;">이번 라운드에 새로운 소문은 들리지 않습니다.</div>
+      ` : `
+        <div class="alert alert-info" style="font-size:13px;">아직 마을에 별다른 소문은 돌지 않고 있습니다.</div>
+      `}
+      
+      <div class="section-divider"></div>
+      <h3>🚨 신고하기 (선택사항)</h3>
+      <p style="font-size:13px;">의심되는 주민을 신고하세요. <strong>적중 +50점, 빗나가면 -20점</strong></p>
+      <div class="villager-list">
+        ${g.villagers.map(v => {
+          if (v.revealedCorrupt) {
+            return `
+              <div class="villager revealed">
+                <div class="villager-name">${v.name} 🔓</div>
+                <div class="villager-status">이미 적발됨</div>
+              </div>
+            `;
+          }
+          const reported = me.reported.includes(v.id);
+          return `
+            <div class="villager ${reported ? 'suspected' : ''}" onclick="toggleReport('${v.id}')">
+              <div class="villager-name">${v.name} ${reported ? '🚨' : ''}</div>
+              <div class="villager-status">${reported ? '신고 예정' : '의심하기'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      
+      <button class="btn btn-primary" onclick="confirmRound()" ${me.pendingChoice === null ? 'disabled' : ''} style="margin-top:14px;">
+        ${me.pendingChoice === null ? '먼저 양을 선택하세요' : `▶️ 라운드 ${g.round} 진행`}
+      </button>
+      
+      ${g.rounds.length > 0 ? renderWaterChart(g) : ''}
+    </div>
+  `;
+}
+
+function renderRoundResult(app, g) {
+  const r = g.pendingResult;
+  
+  let bannerClass, bannerTitle, bannerDetail;
+  if (r.verdict === 'normal') {
+    bannerClass = 'normal';
+    bannerTitle = '✅ 정상적인 소비';
+    bannerDetail = '마을 사람들이 대체로 공정한 양을 가져간 것으로 보입니다.';
+  } else if (r.verdict === 'suspicious') {
+    bannerClass = 'suspicious';
+    bannerTitle = '🤔 약간 의심스러움';
+    bannerDetail = '예상보다 많은 양이 소비되었습니다. 누군가 욕심을 부리고 있을지도 모릅니다.';
+  } else {
+    bannerClass = 'alarming';
+    bannerTitle = '🚨 명백한 부패의 흔적';
+    bannerDetail = '마을이 가져간 양이 너무 많습니다. 부패자가 활동하고 있는 것이 분명합니다!';
+  }
+  
+  app.innerHTML = `
+    <div class="card">
+      <h2>📊 라운드 ${r.round} 결과</h2>
+      
+      <div class="result-banner ${bannerClass}">
+        <div class="result-banner-title">${bannerTitle}</div>
+        <div class="result-banner-detail">${bannerDetail}</div>
+      </div>
+      
+      <div class="consumption-display ${r.verdict === 'suspicious' ? 'warning' : r.verdict === 'alarming' ? 'danger' : ''}">
+        <div class="consumption-label">마을 전체 소비량</div>
+        <div class="consumption-amount">${r.totalTaken}개</div>
+        <div class="consumption-label">공정했다면: ${r.expectedFair}개</div>
+        <div class="consumption-verdict">
+          ${r.totalTaken === r.expectedFair ? '⚖️ 정확히 공정한 양!' : 
+            r.totalTaken < r.expectedFair ? '💚 공정한 양보다 적게 소비됨' :
+            `⚠️ 공정한 양보다 ${r.totalTaken - r.expectedFair}개 더 소비됨`}
+        </div>
+      </div>
+      
+      <div class="alert ${r.recovery > 0 ? 'alert-info' : 'alert-danger'}">
+        <strong>💧 샘물 상황</strong><br>
+        남은 양: ${r.waterAfter - r.recovery}개<br>
+        자연 회복: ${r.recovery > 0 ? `+${r.recovery}개 (${Math.round(r.recoveryRate * 100)}%)` : '<strong>0개 (회복 없음)</strong>'}<br>
+        <span style="font-size:12px; opacity:0.9;">→ ${r.recoveryReason}</span><br>
+        <strong>최종: ${r.waterAfter}개</strong>
+      </div>
+      
+      ${r.verdict === 'alarming' ? `
+        <div class="alert alert-danger">
+          ⚠️ <strong>경고:</strong> 마을의 과도한 소비로 자연이 회복하지 못했습니다. 부패가 계속되면 샘물은 빠르게 마를 것입니다.
+        </div>
+      ` : r.verdict === 'suspicious' ? `
+        <div class="alert alert-warning">
+          🌱 자연이 평소만큼 회복하지 못하고 있습니다. 욕심을 부린 만큼 회복력도 떨어집니다.
+        </div>
+      ` : ''}
+      
+      <div class="alert alert-secondary" style="background:#f3f4f6; color:#374151;">
+        <strong>📋 당신의 선택:</strong> ${r.myChoice}개를 가져갔습니다
+        ${r.myChoice === CONFIG.fairAmount ? ' (공정한 시민 +10점)' : ''}
+      </div>
+      
+      ${r.reportResults.length > 0 ? `
+        <h3>🚨 이번 라운드 신고 결과</h3>
+        ${r.reportResults.map(rr => `
+          <div class="log-item ${rr.success ? 'bad' : 'good'}">
+            ${rr.playerReporter 
+              ? (rr.success 
+                  ? `✅ 당신의 신고 적중! <strong>${rr.targetName}</strong>님이 부패자였습니다. (+${CONFIG.reportSuccessBonus}점)` 
+                  : `❌ 당신의 ${rr.targetName}님 신고가 빗나갔습니다 (${CONFIG.reportFailPenalty}점)`)
+              : (rr.success 
+                  ? `🚨 ${rr.reporterName}님이 ${rr.targetName}님을 신고 → 적발 성공!` 
+                  : `❌ ${rr.reporterName}님의 ${rr.targetName}님 신고 실패`)
+            }
+          </div>
+        `).join('')}
+      ` : ''}
+      
+      ${r.newRumors.length > 0 ? `
+        <h3>👂 새로운 소문</h3>
+        ${r.newRumors.map(rumor => `
+          <div class="rumor-card">
+            <div class="rumor-source">📢 ${rumor.sourceName}의 말</div>
+            <div class="rumor-content">"${rumor.content}"</div>
+          </div>
+        `).join('')}
+        <p class="notice">소문은 100% 사실이 아닐 수 있습니다. 신중히 판단하세요.</p>
+      ` : ''}
+      
+      ${g.ended ? `
+        <button class="btn btn-danger" onclick="endGame()" style="margin-top:14px;">
+          ${g.endReason === 'depleted' ? '💀 마을 멸망 결과 보기' : '🏁 게임 종료 결과 보기'}
+        </button>
+      ` : `
+        <button class="btn btn-primary" onclick="nextRound()" style="margin-top:14px;">
+          ▶️ 라운드 ${g.round + 1} 시작
+        </button>
+      `}
+    </div>
+  `;
+}
+
+function renderEvent(app, g) {
+  const e = g.pendingEvent;
+  app.innerHTML = `
+    <div class="card">
+      <h2>⚡ 특별 이벤트</h2>
+      <div class="event-card">
+        <div class="event-title">${e.title}</div>
+        <div class="event-desc">${e.desc}</div>
+      </div>
+      
+      <p style="font-size:13px; color:#6b7280;">어떻게 하시겠습니까?</p>
+      <div class="choice-list">
+        ${e.choices.map(c => `
+          <button class="choice-btn" onclick="chooseEvent('${c.value}')">${c.label}</button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderWaterChart(g) {
+  return `
+    <div class="section-divider"></div>
+    <h3>📊 샘물 추이</h3>
+    <div class="chart-container">
+      <div class="bar-chart">
+        ${g.rounds.map((r, i) => {
+          const height = Math.max(4, (r.waterAfter / CONFIG.initialWater) * 100);
+          const cls = r.waterAfter <= 25 ? 'danger' : r.waterAfter <= 40 ? 'warning' : '';
+          return `
+            <div class="bar-col">
+              <div class="bar-value">${r.waterAfter}</div>
+              <div class="bar ${cls}" style="height: ${height}%"></div>
+              <div class="bar-label">R${i+1}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    
+    <h3>📜 마을 소비 기록</h3>
+    ${g.rounds.map(r => `
+      <div class="log-item ${r.verdict === 'alarming' ? 'bad' : r.verdict === 'normal' ? 'good' : ''}">
+        <strong>R${r.round}:</strong> 마을 총 ${r.totalTaken}개 소비 
+        ${r.verdict === 'normal' ? '✅' : r.verdict === 'suspicious' ? '🤔' : '🚨'}
+        · 회복 ${r.recovery > 0 ? `+${r.recovery}` : '<span style="color:#dc2626;">없음</span>'}
+        · 잔량 ${r.waterAfter}개
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderEnded(app) {
+  const g = STATE.game;
+  const all = [g.me, ...g.villagers].sort((a, b) => b.score - a.score);
+  const myRank = all.findIndex(p => p.id === 'me') + 1;
+  const corruptList = g.villagers.filter(v => v.isCorrupt);
+  const survived = g.water > CONFIG.minSurvival;
+  const wasCorrupt = g.me.isCorrupt;
+  const playerCaught = g.rounds.some(r => 
+    r.reportResults.some(rr => rr.success && rr.targetName === g.me.name)
+  );
+  
+  let outcome = '';
+  let outcomeClass = '';
+  if (wasCorrupt) {
+    if (playerCaught) { outcome = '💀 부패자로 적발됨'; outcomeClass = 'alert-danger'; }
+    else if (survived) { outcome = '😈 부패에 성공... 하지만 마을의 신뢰는?'; outcomeClass = 'alert-warning'; }
+    else { outcome = '💀 마을과 함께 파멸'; outcomeClass = 'alert-danger'; }
+  } else {
+    if (!survived) { outcome = '💀 마을 멸망 (공동 파멸)'; outcomeClass = 'alert-danger'; }
+    else if (myRank === 1) { outcome = '🏆 최고 청렴 시민!'; outcomeClass = 'alert-success'; }
+    else { outcome = '😊 마을이 살아남았습니다'; outcomeClass = 'alert-success'; }
+  }
+  
+  // 소문 정확도 분석
+  const trueRumors = g.rumors.filter(r => r.actuallyTrue);
+  const falseRumors = g.rumors.filter(r => !r.actuallyTrue);
+  
+  app.innerHTML = `
+    <div class="card">
+      <h2>${survived ? '🎉 게임 종료' : '💀 마을 멸망'}</h2>
+      
+      <div class="alert ${outcomeClass}">
+        <strong>${outcome}</strong><br>
+        남은 샘물: ${g.water}개 · 최종 점수: <strong>${g.me.score}점</strong> · 순위: ${myRank}/${all.length}위
+      </div>
+      
+      <h3>🏆 최종 청렴 지수 순위</h3>
+      ${all.map((p, i) => {
+        const isMe = p.id === 'me';
+        return `
+          <div class="log-item ${i === 0 ? 'good' : ''}" style="${isMe ? 'background:#dbeafe; border-left-color:#3b82f6;' : ''}">
+            <strong>${i+1}위. ${p.name}${isMe ? ' (나)' : ''}</strong>
+            ${p.isCorrupt ? '<span class="role-badge role-corrupt">부패자</span>' : '<span class="role-badge role-citizen">시민</span>'}
+            <span style="float:right; font-weight:700; font-size:16px; color:${p.score >= 0 ? '#059669' : '#dc2626'};">${p.score}점</span>
+          </div>
+        `;
+      }).join('')}
+      
+      <div class="section-divider"></div>
+      
+      <h3>🤫 정체 공개</h3>
+      <div class="alert alert-warning">
+        부패자였던 사람: <strong>${[g.me.isCorrupt ? `${g.me.name}(나)` : '', ...corruptList.map(v => v.name)].filter(Boolean).join(', ') || '없음'}</strong>
+      </div>
+      
+      <h3>📋 실제 라운드별 선택 (게임 종료 후 공개)</h3>
+      ${g.rounds.map(r => `
+        <div class="log-item">
+          <strong>R${r.round} (총 ${r.totalTaken}개):</strong><br>
+          ${Object.entries(r.decisions).map(([id, amount]) => {
+            const person = id === 'me' ? g.me : g.villagers.find(v => v.id === id);
+            const wasCorrupt = person ? person.isCorrupt : false;
+            return `<span style="display:inline-block; margin:2px 4px; padding:2px 6px; border-radius:4px; background:${amount > 2 ? '#fee2e2' : amount === 2 ? '#d1fae5' : '#f3f4f6'};">${person?.name || id}: ${amount}${wasCorrupt ? '😈' : ''}</span>`;
+          }).join('')}
+        </div>
+      `).join('')}
+      
+      <h3>📊 소문 분석</h3>
+      <div class="alert alert-info">
+        총 ${g.rumors.length}개의 소문 발생<br>
+        진실된 소문: ${trueRumors.length}개 (${g.rumors.length > 0 ? Math.round(trueRumors.length / g.rumors.length * 100) : 0}%)<br>
+        거짓 소문: ${falseRumors.length}개 (${g.rumors.length > 0 ? Math.round(falseRumors.length / g.rumors.length * 100) : 0}%)
+      </div>
+      ${g.rumors.length > 0 ? `
+        <p style="font-size:13px; color:#6b7280;">📢 거짓 소문은 주로 부패자가 자신을 보호하기 위해 다른 사람을 모함한 것입니다.</p>
+        ${g.rumors.map(r => `
+          <div class="rumor-card" style="border-color:${r.actuallyTrue ? '#10b981' : '#dc2626'};">
+            <div class="rumor-source">📢 ${r.sourceName} → ${r.targetName} (R${r.round})</div>
+            <div class="rumor-content">"${r.content}"</div>
+            <span class="rumor-credibility ${r.actuallyTrue ? 'cred-high' : 'cred-low'}">
+              ${r.actuallyTrue ? '✓ 진실' : '✗ 거짓'}
+            </span>
+          </div>
+        `).join('')}
+      ` : ''}
+      
+      <h3>📊 5라운드 샘물 추이</h3>
+      <div class="chart-container">
+        <div class="bar-chart">
+          ${g.rounds.map((r, i) => {
+            const height = Math.max(4, (r.waterAfter / CONFIG.initialWater) * 100);
+            const cls = r.waterAfter <= 25 ? 'danger' : r.waterAfter <= 40 ? 'warning' : '';
+            return `
+              <div class="bar-col">
+                <div class="bar-value">${r.waterAfter}</div>
+                <div class="bar ${cls}" style="height: ${height}%"></div>
+                <div class="bar-label">R${i+1}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" onclick="goTo('reflection')" style="margin-top:14px;">💭 성찰 활동</button>
+      <button class="btn btn-success" onclick="restart()">🔄 다시 플레이</button>
+      <button class="btn btn-secondary" onclick="goTo('home')">홈으로</button>
+    </div>
+  `;
+}
+
+function renderReflection(app) {
+  const g = STATE.game;
+  const wasCorrupt = g.me.isCorrupt;
+  
+  app.innerHTML = `
+    <div class="card">
+      <button class="btn btn-secondary btn-small" onclick="STATE.screen='ended'; render();" style="width:auto; padding:6px 14px; margin-bottom:14px;">← 결과로</button>
+      <h2>💭 성찰 활동</h2>
+      <p>게임이 끝났습니다. 잠시 멈춰서 자신의 선택을 돌아볼 시간입니다.</p>
+      
+      <div class="section-divider"></div>
+      
+      ${wasCorrupt ? `
+        <h3>🎭 부패자였던 당신에게</h3>
+        <div class="alert alert-info"><strong>1.</strong> 처음 부패자 역할을 받았을 때 어떤 기분이었나요?</div>
+        <div class="alert alert-info"><strong>2.</strong> 마을 전체 소비량이 튀어나오는 걸 보며 어떤 생각이 들었나요?</div>
+        <div class="alert alert-info"><strong>3.</strong> 나에 대한 소문이 돌기 시작했을 때 어떤 기분이었나요?</div>
+        <div class="alert alert-info"><strong>4.</strong> 4라운드 시작 전 양심의 갈등 상황에서 어떤 선택을 했나요? 그 이유는 무엇이었나요?</div>
+        <div class="alert alert-info"><strong>5.</strong> 실제 사회에서 이런 유혹을 받는다면 어떻게 행동할 것 같나요?</div>
+      ` : `
+        <h3>🎭 정직한 시민이었던 당신에게</h3>
+        <div class="alert alert-info"><strong>1.</strong> 마을 소비량이 갑자기 늘어나는 걸 봤을 때 어떤 기분이었나요?</div>
+        <div class="alert alert-info"><strong>2.</strong> 누군가를 신고할까 망설였던 순간이 있었나요? 무엇이 결정에 영향을 줬나요?</div>
+        <div class="alert alert-info"><strong>3.</strong> 떠도는 소문 중 어떤 것을 믿고 어떤 것을 의심했나요? 그 기준은 무엇이었나요?</div>
+        <div class="alert alert-info"><strong>4.</strong> 익명의 쪽지를 받았다면, 어떤 선택을 했나요? 보낸 사람이 누구인지 모르는 상황이 결정에 어떤 영향을 줬나요?</div>
+        <div class="alert alert-info"><strong>5.</strong> 정보가 불완전한 상황에서 판단을 내리는 것이 얼마나 어려웠나요?</div>
+      `}
+      
+      <h3>🌍 우리 사회에 적용하기</h3>
+      <div class="alert alert-warning"><strong>5.</strong> 우리 사회에서 '몰래 빨대'와 비슷한 일이 어떤 모습으로 나타날까요?</div>
+      <div class="alert alert-warning"><strong>6.</strong> 진실과 거짓 소문이 섞여 있을 때, 우리는 어떻게 판단해야 할까요?</div>
+      <div class="alert alert-warning"><strong>7.</strong> 부패자가 자신을 보호하기 위해 다른 사람을 모함하는 것을 보며 무엇을 느꼈나요?</div>
+      <div class="alert alert-warning"><strong>8.</strong> 청렴함을 지키기 위해 우리에게 필요한 용기와 지혜는 무엇일까요?</div>
+      
+      <div class="section-divider"></div>
+      
+      <h3>📝 한 줄 다짐</h3>
+      <p style="font-size:13px;">이 게임을 통해 배운 점이나 다짐을 한 줄로 적어보세요.</p>
+      <input type="text" id="resolution" placeholder="예: 단순한 소문에 휘둘리지 않고 신중히 판단하겠다" maxlength="100">
+      <button class="btn btn-primary" onclick="saveResolution()">저장하고 마무리</button>
+    </div>
+  `;
+}
+
+// ============================================================
+// 액션 핸들러
+// ============================================================
+
+function goTo(screen) {
+  STATE.screen = screen;
+  render();
+}
+
+function proceedToRoleSelect() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) { alert('이름을 입력하세요'); return; }
+  STATE.tempName = name;
+  STATE.screen = 'roleSelect';
+  render();
+}
+
+function startWithRole(role) {
+  STATE.game = createGame(STATE.tempName, role);
+  STATE.screen = 'roleReveal';
+  render();
+}
+
+function startRound() {
+  STATE.game.phase = 'choosing';
+  STATE.screen = 'game';
+  render();
+}
+
+function selectAmount(n) {
+  STATE.game.me.pendingChoice = n;
+  render();
+}
+
+function toggleReport(targetId) {
+  const me = STATE.game.me;
+  const idx = me.reported.indexOf(targetId);
+  if (idx >= 0) me.reported.splice(idx, 1);
+  else me.reported.push(targetId);
+  render();
+}
+
+function confirmRound() {
+  if (STATE.game.me.pendingChoice === null) return;
+  processRound(STATE.game);
+  render();
+}
+
+function nextRound() {
+  startNextRound(STATE.game);
+  render();
+}
+
+function endGame() {
+  STATE.screen = 'ended';
+  render();
+}
+
+function chooseEvent(choice) {
+  handleEventChoice(STATE.game, choice);
+  render();
+}
+
+function restart() {
+  STATE.game = null;
+  STATE.screen = 'roleSelect';
+  render();
+}
+
+function saveResolution() {
+  const text = document.getElementById('resolution').value.trim();
+  if (text) {
+    alert(`"${text}"\n\n잘 기억해두세요. 청렴은 일상의 작은 선택에서 시작됩니다.`);
+  }
+  STATE.screen = 'home';
+  STATE.game = null;
+  render();
+}
+
+// 초기 실행
+startTimeCheck();
+render();
+</script>
+</body>
+</html>
